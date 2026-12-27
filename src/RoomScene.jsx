@@ -111,26 +111,159 @@ export default function RoomScene() {
       leaf.rotation.z = (i - 2.5) * .22; scene.add(leaf);
     }
 
-    // Character placeholder: a designed low-poly bust, kept separate for later rigging.
+    // Character model v2: separate low-poly body parts for future posing.
     const girl = new THREE.Group();
-    girl.position.set(1.2, 1.05, .25);
-    const skin = new THREE.MeshStandardMaterial({ color: '#efc1ae', roughness: .9 });
-    const hair = new THREE.MeshStandardMaterial({ color: '#69404a', roughness: 1 });
-    const sweater = new THREE.MeshStandardMaterial({ color: '#77556f', roughness: 1 });
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.72, .9, 4, 8), sweater);
-    torso.position.y = .8; torso.scale.set(1.15, 1, .72); girl.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.72, 10, 8), skin);
-    head.position.set(0, 2.05, .02); head.scale.set(.82, 1.05, .76); girl.add(head);
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.79, 9, 7, 0, Math.PI * 2, 0, Math.PI * .65), hair);
-    hairCap.position.set(0, 2.25, -.06); hairCap.scale.set(1.02, 1.1, .95); girl.add(hairCap);
-    const fringe = new THREE.Mesh(new THREE.SphereGeometry(.55, 8, 6), hair);
-    fringe.position.set(-.2, 2.52, .47); fringe.scale.set(1.25, .42, .4); fringe.rotation.z = -.25; girl.add(fringe);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: '#30202e' });
-    [-.25,.25].forEach(x => { const eye = new THREE.Mesh(new THREE.SphereGeometry(.055, 6, 5), eyeMat); eye.position.set(x, 2.12, .67); eye.scale.set(1,.7,.5); girl.add(eye); });
-    const bunGeo = new THREE.SphereGeometry(.25, 7, 6);
-    [-.67,.67].forEach((x,i) => { const bun = new THREE.Mesh(bunGeo, hair); bun.position.set(x, 2.72, -.05); girl.add(bun); const clip = box(.2,.055,.05,'#c7c7d9',1,1,1); clip.position.set(x,2.77,.16); girl.add(clip); });
-    const heart = new THREE.Mesh(new THREE.OctahedronGeometry(.13,0), new THREE.MeshStandardMaterial({color:'#e7b5dc',metalness:.4,roughness:.4}));
-    heart.position.set(0,1.42,.58); girl.add(heart);
+    girl.name = 'CompanionCharacter';
+    girl.position.set(1.2, 1.02, .25);
+
+    const mat = (color, roughness = .9, extra = {}) =>
+      new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+    const skin = mat('#efc0ad');
+    const skinShadow = mat('#d99b91');
+    const hair = mat('#542333');
+    const hairLight = mat('#743044');
+    const hairDark = mat('#351c2b');
+    const sweater = mat('#642b43');
+    const sweaterLight = mat('#813c55');
+    const denim = mat('#39445f');
+    const denimLight = mat('#68718d');
+    const sock = mat('#c8b9c9');
+    const boot = mat('#211f2b', .62);
+    const metal = mat('#c7c5d8', .35, { metalness: .7 });
+    const eye = mat('#211a2c', .45);
+    const iris = mat('#72516c', .4);
+    const white = mat('#f4dce4', .45);
+    const starMat = mat('#e9a5c9', .45, { emissive: '#6f294d', emissiveIntensity: .18 });
+
+    const addMesh = (parent, geometry, material, position, scale, rotation) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position);
+      if (scale) mesh.scale.set(...scale);
+      if (rotation) mesh.rotation.set(...rotation);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const ellipsoid = (parent, material, position, scale, segments = 8) =>
+      addMesh(parent, new THREE.SphereGeometry(1, segments, Math.max(6, segments - 2)), material, position, scale);
+    const limb = (parent, material, a, b, radiusA, radiusB = radiusA, segments = 7) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+      const direction = new THREE.Vector3().subVectors(B, A);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusB, radiusA, direction.length(), segments), material);
+      mesh.position.copy(A).add(B).multiplyScalar(.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+      mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+      ellipsoid(parent, material, a, [radiusA, radiusA, radiusA], segments);
+      ellipsoid(parent, material, b, [radiusB, radiusB, radiusB], segments);
+      return mesh;
+    };
+
+    // Seated silhouette: torso, short skirt, bent legs and chunky shoes.
+    ellipsoid(girl, sweater, [0, 1.27, 0], [.62, .68, .39], 9);
+    ellipsoid(girl, sweaterLight, [0, 1.62, .015], [.56, .31, .37], 8);
+    // Off-shoulder neckline and collarbone.
+    ellipsoid(girl, skin, [0, 1.82, .02], [.48, .17, .34], 9);
+    limb(girl, skin, [-.43,1.76,.04], [.43,1.76,.04], .09, .09, 7);
+    // Skirt and belt.
+    addMesh(girl, new THREE.CylinderGeometry(.48,.62,.48,8,1), denim, [0,.91,.01], [1,1,.85]);
+    addMesh(girl, new THREE.CylinderGeometry(.49,.49,.09,8), denimLight, [0,1.17,.01]);
+    addMesh(girl, new THREE.BoxGeometry(.12,.09,.07), metal, [0,1.17,.39]);
+    for (let i=0;i<3;i++) {
+      limb(girl, denimLight, [-.37+i*.34,.9,.28], [-.37+i*.34,.78,.3], .012,.012,5);
+    }
+    // Thighs bent toward the viewer, calves hanging over the bed edge.
+    limb(girl, skin, [-.28,.82,.05], [-.38,.47,.65], .19,.18,8);
+    limb(girl, skin, [.28,.82,.05], [.38,.47,.65], .19,.18,8);
+    limb(girl, skin, [-.38,.47,.65], [-.42,.19,.88], .145,.13,8);
+    limb(girl, skin, [.38,.47,.65], [.42,.19,.88], .145,.13,8);
+    // Ribbed leg warmers.
+    for (const side of [-1,1]) {
+      const x=side*.42;
+      addMesh(girl,new THREE.CylinderGeometry(.155,.14,.42,8,1),sock,[x,.28,.88]);
+      for(let r=0;r<4;r++) {
+        const band=addMesh(girl,new THREE.TorusGeometry(.145-r*.004,.018,4,8),sock,[x,.12+r*.095,.88]);
+        band.rotation.x=Math.PI/2;
+      }
+      // Platform boots, toe points toward camera.
+      ellipsoid(girl,boot,[x,.075,1.12],[.22,.13,.34],7);
+      addMesh(girl,new THREE.BoxGeometry(.43,.11,.58),boot,[x,.015,1.1]);
+      addMesh(girl,new THREE.BoxGeometry(.4,.055,.54),mat('#494052'),[x,.08,1.1]);
+    }
+
+    // Arms: oversized sweater sleeves, hands near knees.
+    limb(girl,sweater,[-.48,1.63,0],[-.7,1.28,.28],.19,.15,8);
+    limb(girl,sweater,[-.7,1.28,.28],[-.46,.92,.55],.15,.12,8);
+    limb(girl,sweater,[.48,1.63,0],[.7,1.28,.28],.19,.15,8);
+    limb(girl,sweater,[.7,1.28,.28],[.46,.92,.55],.15,.12,8);
+    ellipsoid(girl,skin,[-.46,.89,.58],[.12,.1,.13],7);
+    ellipsoid(girl,skin,[.46,.89,.58],[.12,.1,.13],7);
+    // Star patches on sleeves.
+    for (const side of [-1,1]) {
+      const star=addMesh(girl,new THREE.OctahedronGeometry(.12,0),starMat,[side*.67,1.34,.39],[1,.85,.25]);
+      star.rotation.z=.35*side;
+      const tiny=addMesh(girl,new THREE.OctahedronGeometry(.07,0),starMat,[side*.55,1.53,.31],[1,.9,.25]);
+    }
+
+    // Neck and face, with deliberately readable PS1 facial features.
+    addMesh(girl,new THREE.CylinderGeometry(.16,.18,.28,7),skin,[0,1.92,0]);
+    const head = new THREE.Group();
+    head.name='Head';
+    head.position.set(0,2.38,.015);
+    girl.add(head);
+    ellipsoid(head,skin,[0,0,0],[.48,.59,.43],10);
+    // Jaw and ears.
+    ellipsoid(head,skin,[-.46,-.04,0],[.1,.16,.12],7);
+    ellipsoid(head,skin,[.46,-.04,0],[.1,.16,.12],7);
+    // Large fringe cap and side locks.
+    ellipsoid(head,hair,[0,.25,-.055],[.51,.48,.46],9);
+    ellipsoid(head,hairLight,[-.16,.22,.29],[.3,.22,.2],7);
+    ellipsoid(head,hairDark,[.18,.22,.29],[.29,.2,.18],7);
+    for(let i=0;i<5;i++){
+      const bang=ellipsoid(head,i%2?hairLight:hair,[ -.34+i*.17,.03+Math.abs(2-i)*.025,.36],[.12,.28,.12],7);
+      bang.rotation.z=(i-2)*-.16;
+    }
+    // Long face-framing strands.
+    for(const side of [-1,1]){
+      limb(head,hair, [side*.39,.05,.05],[side*.48,-.42,.13],.13,.075,7);
+      limb(head,hairLight,[side*.46,-.32,.13],[side*.38,-.62,.12],.075,.035,7);
+      // Twin buns, built from clustered low-poly lobes.
+      ellipsoid(head,hair,[side*.48,.52,-.02],[.26,.25,.25],7);
+      ellipsoid(head,hairLight,[side*.56,.57,.02],[.16,.17,.17],7);
+      // Silver hair clips.
+      const clip=addMesh(head,new THREE.BoxGeometry(.22,.045,.035),metal,[side*-.13,.22,.44]);
+      clip.rotation.z=-.22;
+    }
+    // Eyes with eyeliner, irises and tiny highlights.
+    for(const side of [-1,1]){
+      const x=side*.19;
+      ellipsoid(head,hairDark,[x,-.045,.395],[.145,.075,.045],7);
+      ellipsoid(head,white,[x,-.055,.43],[.105,.052,.025],7);
+      ellipsoid(head,iris,[x,-.055,.452],[.052,.052,.018],7);
+      ellipsoid(head,eye,[x,-.052,.466],[.025,.043,.012],6);
+      ellipsoid(head,white,[x-.018,-.028,.48],[.014,.014,.008],5);
+      // Eyebrow.
+      const brow=addMesh(head,new THREE.BoxGeometry(.18,.025,.025),hairDark,[x,.075,.42]);
+      brow.rotation.z=side*.12;
+    }
+    // Nose, subtle mouth and cheek blush.
+    ellipsoid(head,skinShadow,[0,-.17,.43],[.035,.045,.025],6);
+    addMesh(head,new THREE.BoxGeometry(.12,.018,.025),hairDark,[0,-.29,.421]);
+    for(const side of [-1,1]) ellipsoid(head,mat('#d98d9d',.8,{transparent:true,opacity:.48}),[side*.29,-.18,.36],[.09,.045,.018],7);
+    // Choker and heart pendant.
+    addMesh(girl,new THREE.TorusGeometry(.19,.035,5,10),hairDark,[0,1.99,.25],[1,1,.7],[Math.PI/2,0,0]);
+    const pendant=addMesh(girl,new THREE.OctahedronGeometry(.12,0),starMat,[0,1.82,.38],[1,1,.55]);
+    pendant.rotation.z=Math.PI/4;
+    // Small hoop earrings.
+    for(const side of [-1,1]){
+      const hoop=addMesh(head,new THREE.TorusGeometry(.09,.018,5,9),metal,[side*.49,-.18,.06]);
+      hoop.rotation.x=Math.PI/2;
+    }
+    // Hair tufts behind the buns add silhouette detail.
+    for(let i=0;i<4;i++){
+      const tuft=ellipsoid(head,i%2?hairLight:hair,[Math.cos(i*1.6)*.5,.4+Math.sin(i*1.6)*.16,-.18],[.16,.13,.3],6);
+      tuft.rotation.z=i*.55;
+    }
     scene.add(girl);
 
     // Floating dust / stars
