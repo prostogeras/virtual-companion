@@ -1,67 +1,14 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Virtual Companion ♡</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
-:root{--pink:#f5a9df;--lav:#bba2ff;--ink:#171326;--glow:#ff8de1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#100d20;color:#fff;font-family:'VT323',monospace;display:grid;place-items:center;overflow:hidden}
-#game{position:relative;width:min(1100px,96vw);height:min(690px,94vh);min-height:560px;overflow:hidden;border:5px solid #6c548d;box-shadow:0 0 0 3px #241b3d,0 0 55px #b75bbd88;background:#29213f}
-.room{position:absolute;inset:0;background:linear-gradient(180deg,#34284c 0 57%,#59416c 57% 100%);overflow:hidden}
-.window{position:absolute;right:5%;top:7%;width:35%;height:43%;border:10px solid #6b547f;background:linear-gradient(#171b3c,#51416b 70%,#e08dbd);box-shadow:inset 0 0 25px #0a0b22}
-.window:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 45px,#302746 46px 52px),linear-gradient(0deg,transparent 0 48%,#302746 49% 52%,transparent 53%)}
-.stars{position:absolute;inset:0;background-image:radial-gradient(#ffe5ff 1px,transparent 2px);background-size:39px 31px;opacity:.65}
-.city{position:absolute;bottom:0;left:0;right:0;height:45%;background:linear-gradient(90deg,#29213f 5%,transparent 5% 13%,#29213f 13% 19%,transparent 19% 25%,#29213f 25% 35%,transparent 35% 45%,#29213f 45% 52%,transparent 52% 64%,#29213f 64% 72%,transparent 72% 82%,#29213f 82%);clip-path:polygon(0 30%,10% 30%,10% 0,24% 0,24% 45%,36% 45%,36% 12%,48% 12%,48% 35%,60% 35%,60% 0,73% 0,73% 50%,86% 50%,86% 20%,100% 20%,100% 100%,0 100%)}
-.shelf{position:absolute;left:4%;top:40%;width:43%;height:12px;background:#a77caa;box-shadow:0 8px 0 #493753}
-.tv{position:absolute;left:8%;top:24%;width:130px;height:105px;background:#201b2b;border:9px solid #92749d;border-radius:12px;box-shadow:0 0 20px #f4a0e655}
-.tv:after{content:"♡";display:grid;place-items:center;height:100%;font-size:48px;color:#bfa5ff;text-shadow:0 0 12px #bfa5ff}
-.lamp{position:absolute;right:9%;top:39%;width:34px;height:90px;background:linear-gradient(#ff77d2,#7e4caa);clip-path:polygon(20% 0,80% 0,100% 75%,0 75%);filter:drop-shadow(0 0 16px #ff71d5)}
-.bed{position:absolute;left:0;bottom:0;width:100%;height:31%;background:linear-gradient(160deg,#9b72a9,#61476f);border-top:13px solid #d5a5d2;transform:skewY(-2deg)}
-.pillow{position:absolute;left:10%;bottom:16%;width:24%;height:18%;border-radius:40%;background:#e8c1e4;transform:rotate(-8deg)}
-.rug{position:absolute;bottom:-12%;left:27%;width:48%;height:30%;border-radius:50%;background:#ba83bb;opacity:.55}
-.character{position:absolute;right:16%;bottom:18%;width:260px;height:360px;filter:drop-shadow(0 8px 12px #140d27aa);animation:bob 4s ease-in-out infinite}
-.hair{position:absolute;top:0;left:28px;width:205px;height:190px;background:#633b46;border-radius:48% 48% 35% 35%;box-shadow:inset 15px 0 #85515b}
-.face{position:absolute;top:43px;left:58px;width:150px;height:165px;border-radius:45% 45% 48% 48%;background:linear-gradient(120deg,#f4c8b7,#d99d99)}
-.fringe{position:absolute;top:26px;left:45px;width:180px;height:80px;background:#74414b;border-radius:60% 30% 65% 20%;transform:rotate(-8deg)}
-.eye{position:absolute;top:108px;width:14px;height:9px;background:#302033;border-radius:50%}
-.eye.one{left:92px}.eye.two{left:160px}
-.cheek{position:absolute;top:139px;left:78px;width:28px;height:12px;border-radius:50%;background:#e987a5;opacity:.55;box-shadow:75px 0 #e987a5}
-.mouth{position:absolute;top:157px;left:125px;width:23px;height:9px;border-bottom:3px solid #9a5266;border-radius:50%}
-.body{position:absolute;bottom:0;left:20px;width:225px;height:185px;border-radius:45% 45% 10% 10%;background:linear-gradient(120deg,#b99acb,#6c557f);border:4px solid #d6b1dc}
-.necklace{position:absolute;bottom:108px;left:117px;color:#ffe1fa;font-size:25px}
-.menu{position:absolute;z-index:5;left:6%;top:10%;width:42%;text-shadow:2px 3px #332044}
-.logo{font-family:'Press Start 2P';font-size:clamp(17px,2.4vw,27px);line-height:1.65;color:#f5c2f0;text-shadow:3px 3px #684a89,0 0 20px #ff9be8;margin-bottom:45px}
-.menu button{display:block;border:0;background:transparent;color:#f8e9ff;font:32px 'VT323';padding:5px 16px;margin:4px 0;cursor:pointer;text-align:left;width:260px;text-shadow:2px 2px #402d58}
-.menu button:hover,.menu button.active{background:#bd6eb5;color:white;box-shadow:0 0 18px #ff8de1;transform:translateX(7px)}
-.hud{position:absolute;z-index:8;inset:0;pointer-events:none}
-.hud:after{content:"";position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 3px,#080511 4px 5px);pointer-events:none}
-.corner{position:absolute;bottom:12px;right:18px;color:#f6c7f0;font-size:20px}
-.panel{display:none;position:absolute;z-index:7;left:4%;bottom:5%;width:58%;padding:16px 20px;background:#211832eF;border:2px solid #c48bc7;box-shadow:0 0 18px #ff9be855}
-.panel.show{display:block}.panel p{font-size:25px;margin:0 0 10px}.panel input{width:75%;background:#100d20;border:1px solid #c48bc7;padding:10px;color:white;font:22px 'VT323'}.panel button{background:#a75d9e;color:white;border:0;padding:10px 16px;font:22px 'VT323';cursor:pointer}
-#toast{position:absolute;z-index:10;top:15px;right:18px;background:#211832dd;border:1px solid #c48bc7;padding:8px 14px;font-size:20px;opacity:0;transition:.3s}#toast.on{opacity:1}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-body.no-crt .hud:after{display:none}
-@media(max-width:650px){#game{min-height:500px}.menu{top:7%;left:5%;width:55%}.logo{font-size:15px;margin-bottom:20px}.menu button{font-size:27px}.character{right:1%;width:190px;transform:scale(.8);transform-origin:bottom right}.window{width:42%;right:3%}.panel{width:92%}}
-</style>
-</head>
-<body><main id="game">
-<div class="room"><div class="window"><div class="stars"></div><div class="city"></div></div><div class="shelf"></div><div class="tv"></div><div class="lamp"></div><div class="rug"></div><div class="bed"></div><div class="pillow"></div>
-<div class="character"><div class="hair"></div><div class="face"></div><div class="fringe"></div><i class="eye one"></i><i class="eye two"></i><i class="cheek"></i><i class="mouth"></i><div class="body"></div><div class="necklace">♡</div></div></div>
-<nav class="menu" id="menu"><div class="logo">VIRTUAL<br>COMPANION ♡</div>
-<button class="active" data-action="new">▶ Новая игра</button><button data-action="continue">Продолжить</button><button data-action="settings">Настройки</button><button data-action="about">Об игре</button></nav>
-<section class="panel" id="panel"><p id="line">О, привет. Я как раз тебя ждала… ну, почти. Как ты?</p><input id="reply" placeholder="Напиши ей что-нибудь…"><button id="send">Отправить</button></section>
-<div id="toast"></div><div class="hud"><div class="corner">MEMORY 00%　♡　1999</div></div></main>
-<script>
-const panel=document.querySelector('#panel'),line=document.querySelector('#line'),toast=document.querySelector('#toast');
-function notify(t){toast.textContent=t;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),2200)}
-document.querySelectorAll('.menu button').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.menu button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
- const a=b.dataset.action;
- if(a==='new'||a==='continue'){panel.classList.add('show');line.textContent=a==='new'?'О, привет. Я как раз тебя ждала… ну, почти. Как ты?':'Снова ты. Я уже начала думать, что ты пропал.';document.querySelector('#reply').focus()}
- if(a==='settings'){document.body.classList.toggle('no-crt');notify('Эффект CRT переключён')}
- if(a==='about'){notify('Прототип Virtual Companion · версия 0.1')}
-}));
-document.querySelector('#send').addEventListener('click',()=>{const v=document.querySelector('#reply').value.trim();if(!v)return;line.textContent='«'+v+'» — хм. Расскажешь подробнее? Пока я только учусь тебя понимать.';document.querySelector('#reply').value='';});
-document.querySelector('#reply').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#send').click()});
-</script></body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171323" />
+    <meta name="description" content="Virtual Companion — a nostalgic living room for a digital companion." />
+    <title>Virtual Companion ♡</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
