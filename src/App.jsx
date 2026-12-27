@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import RoomScene from './RoomScene.jsx';
+import { chatWithCompanion } from './ai/ollama.js';
 
 const menu = [
   { id: 'new', label: 'Новая игра' },
@@ -15,6 +16,8 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState('');
   const [toast, setToast] = useState('');
+  const [chatHistory, setChatHistory] = useState([]);
+  const [thinking, setThinking] = useState(false);
 
   const notify = (text) => {
     setToast(text);
@@ -37,11 +40,24 @@ export default function App() {
     }
   };
 
-  const send = () => {
+  const send = async () => {
     const clean = reply.trim();
-    if (!clean) return;
-    setMessage('«' + clean + '» — хм. Я пока только учусь тебя понимать. Скоро мы сможем поговорить по-настоящему.');
+    if (!clean || thinking) return;
+    const nextHistory = [...chatHistory, { role: 'user', content: clean }];
+    setChatHistory(nextHistory);
     setReply('');
+    setMessage('Дай секунду, я думаю…');
+    setThinking(true);
+    try {
+      const answer = await chatWithCompanion(nextHistory);
+      setChatHistory([...nextHistory, { role: 'assistant', content: answer }]);
+      setMessage(answer);
+    } catch (error) {
+      setMessage('Кажется, я пока не могу подключиться к своим мыслям. Проверь, запущена ли Ollama и загружена ли модель.');
+      console.error('Ollama connection error:', error);
+    } finally {
+      setThinking(false);
+    }
   };
 
   return (
@@ -70,8 +86,8 @@ export default function App() {
         <div className="dialog-top"><span>INCOMING THOUGHT</span><button aria-label="Закрыть диалог" onClick={() => setDialogOpen(false)}>×</button></div>
         <p className="dialog-text">{message}</p>
         <form onSubmit={e => {e.preventDefault(); send();}}>
-          <input value={reply} onChange={e => setReply(e.target.value)} placeholder="Напиши ей что-нибудь…" aria-label="Сообщение персонажу"/>
-          <button type="submit">Отправить <span>↗</span></button>
+          <input value={reply} onChange={e => setReply(e.target.value)} placeholder="Напиши ей что-нибудь…" aria-label="Сообщение персонажу" disabled={thinking}/>
+          <button type="submit" disabled={thinking}>{thinking ? "Думает…" : "Отправить"} <span>↗</span></button>
         </form>
         <div className="dialog-foot">♡  YOUR CONVERSATION IS JUST BEGINNING</div>
       </section>}
