@@ -115,6 +115,7 @@ export default function RoomScene() {
     const girl = new THREE.Group();
     girl.name = 'CompanionCharacter';
     girl.position.set(1.2, 1.02, .25);
+    girl.scale.setScalar(1.08);
 
     const mat = (color, roughness = .9, extra = {}) =>
       new THREE.MeshStandardMaterial({ color, roughness, ...extra });
@@ -173,10 +174,10 @@ export default function RoomScene() {
       limb(girl, denimLight, [-.37+i*.34,.9,.28], [-.37+i*.34,.78,.3], .012,.012,5);
     }
     // Thighs bent toward the viewer, calves hanging over the bed edge.
-    limb(girl, skin, [-.28,.82,.05], [-.38,.47,.65], .19,.18,8);
-    limb(girl, skin, [.28,.82,.05], [.38,.47,.65], .19,.18,8);
-    limb(girl, skin, [-.38,.47,.65], [-.42,.19,.88], .145,.13,8);
-    limb(girl, skin, [.38,.47,.65], [.42,.19,.88], .145,.13,8);
+    limb(girl, skin, [-.28,.82,.05], [-.39,.68,.67], .19,.17,8);
+    limb(girl, skin, [.28,.82,.05], [.39,.68,.67], .19,.17,8);
+    limb(girl, skin, [-.39,.68,.67], [-.42,.18,.88], .145,.13,8);
+    limb(girl, skin, [.39,.68,.67], [.42,.18,.88], .145,.13,8);
     // Ribbed leg warmers.
     for (const side of [-1,1]) {
       const x=side*.42;
@@ -192,10 +193,10 @@ export default function RoomScene() {
     }
 
     // Arms: oversized sweater sleeves, hands near knees.
-    limb(girl,sweater,[-.48,1.63,0],[-.7,1.28,.28],.19,.15,8);
-    limb(girl,sweater,[-.7,1.28,.28],[-.46,.92,.55],.15,.12,8);
-    limb(girl,sweater,[.48,1.63,0],[.7,1.28,.28],.19,.15,8);
-    limb(girl,sweater,[.7,1.28,.28],[.46,.92,.55],.15,.12,8);
+    limb(girl,sweater,[-.48,1.63,0],[-.68,1.28,.25],.16,.13,8);
+    limb(girl,sweater,[-.68,1.28,.25],[-.46,1.02,.52],.13,.105,8);
+    limb(girl,sweater,[.48,1.63,0],[.68,1.28,.25],.16,.13,8);
+    limb(girl,sweater,[.68,1.28,.25],[.46,1.02,.52],.13,.105,8);
     ellipsoid(girl,skin,[-.46,.89,.58],[.12,.1,.13],7);
     ellipsoid(girl,skin,[.46,.89,.58],[.12,.1,.13],7);
     // Star patches on sleeves.
@@ -211,12 +212,12 @@ export default function RoomScene() {
     head.name='Head';
     head.position.set(0,2.38,.015);
     girl.add(head);
-    ellipsoid(head,skin,[0,0,0],[.48,.59,.43],10);
+    ellipsoid(head,skin,[0,0,0],[.45,.55,.405],10);
     // Jaw and ears.
     ellipsoid(head,skin,[-.46,-.04,0],[.1,.16,.12],7);
     ellipsoid(head,skin,[.46,-.04,0],[.1,.16,.12],7);
     // Large fringe cap and side locks.
-    ellipsoid(head,hair,[0,.25,-.055],[.51,.48,.46],9);
+    ellipsoid(head,hair,[0,.24,-.055],[.48,.43,.43],9);
     ellipsoid(head,hairLight,[-.16,.22,.29],[.3,.22,.2],7);
     ellipsoid(head,hairDark,[.18,.22,.29],[.29,.2,.18],7);
     for(let i=0;i<5;i++){
@@ -228,8 +229,8 @@ export default function RoomScene() {
       limb(head,hair, [side*.39,.05,.05],[side*.48,-.42,.13],.13,.075,7);
       limb(head,hairLight,[side*.46,-.32,.13],[side*.38,-.62,.12],.075,.035,7);
       // Twin buns, built from clustered low-poly lobes.
-      ellipsoid(head,hair,[side*.48,.52,-.02],[.26,.25,.25],7);
-      ellipsoid(head,hairLight,[side*.56,.57,.02],[.16,.17,.17],7);
+      ellipsoid(head,hair,[side*.45,.48,-.02],[.22,.21,.22],7);
+      ellipsoid(head,hairLight,[side*.51,.51,.02],[.13,.14,.14],7);
       // Silver hair clips.
       const clip=addMesh(head,new THREE.BoxGeometry(.22,.045,.035),metal,[side*-.13,.22,.44]);
       clip.rotation.z=-.22;
